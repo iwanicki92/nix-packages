@@ -49,10 +49,15 @@
           inherit (self.checks.${system}) pre-commit;
         in
         {
-          # Entering the shell installs the git hook.
+          # Entering the shell installs the git hook. Nix names the shell
+          # nix-packages-env, which a bash-prompt-prefix of (nix:$name)
+          # would show, so the hook sets name back.
           default = pkgs.mkShell {
-            inherit (pre-commit) shellHook;
+            name = "nix-packages";
             packages = pre-commit.enabledPackages;
+            shellHook = pre-commit.shellHook + ''
+              name=nix-packages
+            '';
           };
         }
       );
