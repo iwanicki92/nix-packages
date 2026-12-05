@@ -11,8 +11,8 @@
 
 let
   # A new fork release changes the tag and the hash together.
-  tag = "drtm-11.1.50-2";
-  hash = "sha256-J7Q54oNJNrQQFS3sDjvf70sFkF7sbl+IFLemt7/k4LM=";
+  tag = "drtm-11.1.50-3";
+  hash = "sha256-Q+6iK4Ql6IWntdiF8B1AD5WFOpRQHV8ikhSRQYPnoIw=";
 
   # QEMU's release tarball holds these meson subprojects, but a git tag does
   # not, and meson cannot download them in the sandbox. The revisions come
