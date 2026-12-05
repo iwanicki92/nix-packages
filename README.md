@@ -41,6 +41,20 @@ nix build github:iwanicki92/nix-packages#qemu-drtm
 nix run github:iwanicki92/nix-packages#qemu-drtm -- --version
 ```
 
+## Building from a checkout
+
+Every package has a dev shell of the same name, with the package's build
+dependencies and a compiler that goes through [ccache][ccache]. For
+QEMU, run this in an empty build directory:
+
+```sh
+nix develop github:iwanicki92/nix-packages#qemu-drtm
+/path/to/qemu/configure --target-list=x86_64-softmmu --enable-tpm --enable-gcrypt
+ninja qemu-system-x86_64
+```
+
+[ccache]: https://ccache.dev
+
 ## Using the overlay
 
 The flake also has an overlay, which adds every package of this repo to

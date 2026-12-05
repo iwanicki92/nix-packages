@@ -47,8 +47,20 @@
         system: pkgs:
         let
           inherit (self.checks.${system}) pre-commit;
+
+          # A shell with a package's build inputs, for building its source
+          # tree by hand. ccacheStdenv sends every compile through ccache,
+          # which reads the user's own ccache configuration.
+          buildShell =
+            pkg:
+            (pkgs.mkShell.override { stdenv = pkgs.ccacheStdenv; }) {
+              name = pkg.pname;
+              inputsFrom = [ pkg ];
+              packages = [ pkgs.ccache ];
+            };
         in
-        {
+        lib.mapAttrs (_: buildShell) self.packages.${system}
+        // {
           # Entering the shell installs the git hook. Nix names the shell
           # nix-packages-env, which a bash-prompt-prefix of (nix:$name)
           # would show, so the hook sets name back.
