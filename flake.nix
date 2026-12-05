@@ -1,0 +1,62 @@
+{
+  description = "Nix packages for projects and forks of iwanicki92";
+
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    git-hooks = {
+      url = "github:cachix/git-hooks.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
+
+  outputs =
+    {
+      self,
+      nixpkgs,
+      git-hooks,
+    }:
+    let
+      inherit (nixpkgs) lib;
+
+      systems = [ "x86_64-linux" ];
+      forAllSystems = f: lib.genAttrs systems (system: f system nixpkgs.legacyPackages.${system});
+
+      # Every pkgs/<name>/package.nix becomes the package <name>.
+      packagesWith =
+        callPackage:
+        lib.packagesFromDirectoryRecursive {
+          inherit callPackage;
+          directory = ./pkgs;
+        };
+    in
+    {
+      packages = forAllSystems (_: pkgs: packagesWith pkgs.callPackage);
+
+      overlays.default = final: _prev: packagesWith final.callPackage;
+
+      checks = forAllSystems (
+        system: pkgs: {
+          pre-commit = git-hooks.lib.${system}.run {
+            src = ./.;
+            hooks = import ./hooks.nix { inherit lib pkgs; };
+          };
+        }
+      );
+
+      devShells = forAllSystems (
+        system: pkgs:
+        let
+          inherit (self.checks.${system}) pre-commit;
+        in
+        {
+          # Entering the shell installs the git hook.
+          default = pkgs.mkShell {
+            inherit (pre-commit) shellHook;
+            packages = pre-commit.enabledPackages;
+          };
+        }
+      );
+
+      formatter = forAllSystems (_: pkgs: pkgs.nixfmt);
+    };
+}
